@@ -7,6 +7,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,11 +19,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.lucasmorialdo.gsb.genoma.dto.GenomaRequest;
 import com.lucasmorialdo.gsb.genoma.dto.GenomaResponse;
 import com.lucasmorialdo.gsb.genoma.dto.GenomaStatusRequest;
+import com.lucasmorialdo.gsb.genoma.dto.ImportacaoCsvResponse;
 import com.lucasmorialdo.gsb.genoma.dto.TagRequest;
 
 import jakarta.validation.Valid;
@@ -100,5 +103,10 @@ public class GenomaController {
 	@DeleteMapping("/{genomaId}/tags/{tagId}")
 	public ResponseEntity<GenomaResponse> removerTag(@PathVariable Long genomaId, @PathVariable Long tagId) {
 		return ResponseEntity.ok(service.removerTag(genomaId, tagId));
+	}
+	
+	@PostMapping(value = "/importar-csv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<ImportacaoCsvResponse> importarCsv(@RequestParam("arquivo") MultipartFile arquivo) {
+		return ResponseEntity.ok(service.importarCsv(arquivo));
 	}
 }
