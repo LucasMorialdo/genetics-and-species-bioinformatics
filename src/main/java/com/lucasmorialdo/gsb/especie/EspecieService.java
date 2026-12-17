@@ -42,16 +42,16 @@ public class EspecieService {
 		Specification<Especie> spec = Specification.unrestricted();
 		
 		if (classeTaxonomica != null && !classeTaxonomica.isBlank()) {
-			spec = spec.and((root, query, cb) -> cb.equal(cb.lower(root.get("classeTaxonomica")), classeTaxonomica.trim().toLowerCase()));
+			spec = spec.and((root, _, cb) -> cb.equal(cb.lower(root.get("classeTaxonomica")), classeTaxonomica.trim().toLowerCase()));
 		}
 		
 		if (estiloVida != null) {
-			spec = spec.and((root, query, cb) -> cb.equal(root.get("estiloVida"), estiloVida));
+			spec = spec.and((root, _, cb) -> cb.equal(root.get("estiloVida"), estiloVida));
 		}
 		
 		if (q != null && !q.isBlank()) {
 			String pattern = "%" + q.trim().toLowerCase() + "%";
-			spec = spec.and((root, query, cb) -> cb.or(cb.like(cb.lower(root.get("nomeCientifico")), pattern), cb.like(cb.lower(root.get("genero")), pattern)));
+			spec = spec.and((root, _, cb) -> cb.or(cb.like(cb.lower(root.get("nomeCientifico")), pattern), cb.like(cb.lower(root.get("genero")), pattern)));
 		}
 		
 		return repository.findAll(spec, pageable).map(EspecieResponse::from);
