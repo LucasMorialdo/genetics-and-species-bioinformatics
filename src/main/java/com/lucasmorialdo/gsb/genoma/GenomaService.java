@@ -331,7 +331,7 @@ public class GenomaService {
 					}
 					
 					genomasValidos.add(new Genoma(especieOpt.get(), codigoAcesso, tamanhoBp, gc, n50Bp, contigs, ano, fonteFinal));
-					codigosNoArquivo.add(codigoAcesso);
+					codigosNoArquivo.add(codigoNormalizado);
 					
 				} catch (NumberFormatException nfex) {
 					erros.add(new ImportacaoErroLinha(numeroLinha, codigoAcesso, "Valor numérico inválido!"));
