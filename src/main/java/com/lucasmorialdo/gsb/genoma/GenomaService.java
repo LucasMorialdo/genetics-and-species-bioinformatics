@@ -112,7 +112,7 @@ public class GenomaService {
 	
 	@Transactional(readOnly = true) 
 	public GenomaResponse buscarPorId(Long id) {
-		return genomaRepository.findById(id).map(GenomaResponse::from).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado"));
+		return genomaRepository.findById(id).map(GenomaResponse::from).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado!"));
 	}
 	
 	@Transactional
