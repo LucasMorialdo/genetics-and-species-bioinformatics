@@ -50,6 +50,10 @@ public class GenomaService {
 		this.especieRepository = especieRepository;
 	}
 	
+	private Genoma buscarEntidadePorId(Long id) {
+		return genomaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado!"));
+	}
+	
 	@Transactional
 	public GenomaResponse criarGenoma(GenomaRequest genoma) {
 		
@@ -112,13 +116,13 @@ public class GenomaService {
 	
 	@Transactional(readOnly = true) 
 	public GenomaResponse buscarPorId(Long id) {
-		return genomaRepository.findById(id).map(GenomaResponse::from).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado!"));
+		return GenomaResponse.from(buscarEntidadePorId(id));
 	}
 	
 	@Transactional
 	public GenomaResponse atualizar(Long id, GenomaRequest request) {
 		
-		Genoma atualiza = genomaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Genoma com ID [" + id + "] não encontrado!"));
+		Genoma atualiza = buscarEntidadePorId(id);
 		
 		String codigoAcesso = request.codigoAcesso().trim();
 		
@@ -146,7 +150,7 @@ public class GenomaService {
 	@Transactional
 	public GenomaResponse atualizarStatus(Long id, GenomaStatusRequest request) {
 		
-		Genoma atualiza = genomaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado"));
+		Genoma atualiza = buscarEntidadePorId(id);
 		
 		atualiza.setStatus(request.status());
 		
@@ -159,7 +163,7 @@ public class GenomaService {
 	@Transactional
 	public void deletar(Long id) {
 		
-		Genoma deletar = genomaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado"));
+		Genoma deletar = buscarEntidadePorId(id);
 		
 		genomaRepository.delete(deletar);
 		
@@ -168,7 +172,7 @@ public class GenomaService {
 	@Transactional
 	public GenomaResponse adicionarTag(Long genomaId, TagRequest request) {
 		
-		Genoma genoma = genomaRepository.findById(genomaId).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado"));
+		Genoma genoma = buscarEntidadePorId(genomaId);
 		
 		String nomeTag = request.nome().trim().toLowerCase(Locale.ROOT);
 		
@@ -185,7 +189,7 @@ public class GenomaService {
 	@Transactional
 	public GenomaResponse removerTag(Long genomaId, Long tagId) {
 		
-		Genoma genoma = genomaRepository.findById(genomaId).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado"));
+		Genoma genoma = buscarEntidadePorId(genomaId);
 		
 		boolean removida = genoma.getTags().removeIf(t -> Objects.equals(t.getId(), tagId));
 		

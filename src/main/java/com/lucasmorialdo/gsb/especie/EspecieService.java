@@ -19,6 +19,10 @@ public class EspecieService {
 	public EspecieService(EspecieRepository especieRepository) {
 		this.repository = especieRepository;
 	}
+	
+	private Especie buscarEntidadePorId(Long id) {
+		return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado!"));
+	}
 
 	@Transactional
 	public EspecieResponse criarEspecie(EspecieRequest especie) {
@@ -60,13 +64,13 @@ public class EspecieService {
 	
 	@Transactional(readOnly = true)
 	public EspecieResponse buscarPorId(Long id) {
-		return repository.findById(id).map(EspecieResponse::from).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado"));
+		return EspecieResponse.from(buscarEntidadePorId(id));
 	}
 	
 	@Transactional
 	public EspecieResponse atualizar(Long id, EspecieRequest request) {
 		
-		Especie atualiza = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Espécie não encontrada: " + id));
+		Especie atualiza = buscarEntidadePorId(id);
 		
 		if (repository.existsByNomeCientificoIgnoreCaseAndIdNot(request.nomeCientifico(), id)) {
 			throw new BusinessConflictException("Já existe outra espécie com o nome científico informado");
@@ -86,7 +90,7 @@ public class EspecieService {
 	
 	@Transactional
 	public void deletar(Long id) {
-		Especie especie = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Espécie não encontrada: " + id));
+		Especie especie = buscarEntidadePorId(id);
 		
 		repository.delete(especie);
 	}

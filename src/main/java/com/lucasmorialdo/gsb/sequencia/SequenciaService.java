@@ -42,6 +42,10 @@ public class SequenciaService {
 		this.genomaRepository = genomaRepository;
 	}
 	
+	private Sequencia buscarEntidadePorId(Long id) {
+		return sequenciaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado!"));
+	}
+	
 	@Transactional
 	public SequenciaResponse criarSequencia(Long genomaId, SequenciaRequest request) {
 		
@@ -77,12 +81,12 @@ public class SequenciaService {
 	
 	@Transactional(readOnly = true)
 	public SequenciaResponse buscarPorId(Long id) {
-		return sequenciaRepository.findById(id).map(SequenciaResponse::from).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado!"));
+		return SequenciaResponse.from(buscarEntidadePorId(id));
 	}
 	
 	@Transactional
 	public void deletar(Long id) {
-		Sequencia deletar = sequenciaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado!"));
+		Sequencia deletar = buscarEntidadePorId(id);
 		
 		sequenciaRepository.delete(deletar);
 	}
@@ -90,7 +94,7 @@ public class SequenciaService {
 	@Transactional(readOnly = true)
 	public FitaComplementarResponse obterFitaComplementar(Long id, boolean paraRna) {
 		
-		Sequencia sequencia = sequenciaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado!"));
+		Sequencia sequencia = buscarEntidadePorId(id);
 		
 		String fitaComplementar = DnaUtils.obterFitaComplementar(sequencia.getSequenciaDna(), paraRna);
 		
@@ -106,7 +110,7 @@ public class SequenciaService {
 	@Transactional(readOnly = true)
 	public BuscaMotivoResponse buscarMotivo(Long id, String motivo) {
 		
-		Sequencia sequencia = sequenciaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Recurso não encontrado!"));
+		Sequencia sequencia = buscarEntidadePorId(id);
 		
 		List<MotivoOcorrencia> ocorrencias = DnaUtils.buscarMotivo(sequencia.getSequenciaDna(), motivo);
 		
