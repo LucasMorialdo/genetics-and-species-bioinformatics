@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+target/
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+HELP.md

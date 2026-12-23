@@ -16,6 +16,21 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gsb-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-gsb_db}
+      DB_USER: ${DB_USER:-gsb_user}
+      DB_PASSWORD: ${DB_PASSWORD:-gsb_pass}
+    ports:
+      - "${API_PORT:-8080}:8080"
 
 volumes:
   gsb_postgres_data:
